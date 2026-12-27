@@ -195,11 +195,11 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .apt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
 .apt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow .15s;border-top:3px solid transparent;}
 .apt-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06);}
-.apt-enea-put{border-top-color:#1A6FA8;}.apt-enea-pic{border-top-color:#2899D4;}.apt-enea-sig{border-top-color:#3D4FA0;}
+.apt-enea-put{border-top-color:#1A6FA8;}.apt-enea-pic{border-top-color:#2899D4;}.apt-enea-sig{border-top-color:#3D4FA0;}.apt-enea-cal{border-top-color:#0E7C86;}
 .apt-domus-g{border-top-color:#2A7A4F;}.apt-domus-p{border-top-color:#5AAF7A;}
 .apt-vis{border-top-color:#8B5E2E;}.apt-mare{border-top-color:#C4883C;}.apt-dimora{border-top-color:#7B5EA7;}
 .apt-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block;margin-right:6px;vertical-align:middle;}
-.dot-enea-put{background:#1A6FA8;}.dot-enea-pic{background:#2899D4;}.dot-enea-sig{background:#3D4FA0;}
+.dot-enea-put{background:#1A6FA8;}.dot-enea-pic{background:#2899D4;}.dot-enea-sig{background:#3D4FA0;}.dot-enea-cal{background:#0E7C86;}
 .dot-domus-g{background:#2A7A4F;}.dot-domus-p{background:#5AAF7A;}
 .dot-vis{background:#8B5E2E;}.dot-mare{background:#C4883C;}.dot-dimora{background:#7B5EA7;}
 .apt-card-top{padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
@@ -536,6 +536,9 @@ const COSTI_FISSI={
   'Enea Luxury – Signorile':{
     voci:[{label:'Affitto',val:1000}]
   },
+  'Enea Luxury – Calefati':{
+    voci:[{label:'Lavanderia e utenze',val:500}]
+  },
   'Enea Luxury – Putignani':{
     voci:[{label:'Affitto',val:1480},{label:'Commercialista',val:125},{label:'Bollette/manutenzione',val:250}]
   },
@@ -544,7 +547,7 @@ const COSTI_FISSI={
   }
 };
 
-// Incasso finale Vito per Putignani + Piccinni + Signorile: importo fisso mensile unico per le tre case
+// Incasso finale Vito per gli appartamenti Enea: importo fisso mensile unico per tutte le case Enea insieme
 const VITO_ENEA_FISSO=2200;
 // Il fisso Vito per gli Enea vale da questo mese in poi (prima Enea non aveva incasso Vito)
 const VITO_ENEA_DAL='2026-08';
@@ -579,6 +582,7 @@ const APTS=[
   {name:'Enea Luxury \u2013 Putignani',sub:'fino a 9 persone',cls:'apt-enea-put',dot:'dot-enea-put',cap:9},
   {name:'Enea Luxury \u2013 Piccinni',sub:'fino a 7 persone',cls:'apt-enea-pic',dot:'dot-enea-pic',cap:7},
   {name:'Enea Luxury \u2013 Signorile',sub:'',cls:'apt-enea-sig',dot:'dot-enea-sig',cap:0},
+  {name:'Enea Luxury \u2013 Calefati',sub:'fino a 6 persone',cls:'apt-enea-cal',dot:'dot-enea-cal',cap:6},
   {name:'Domus Pulchra (grande)',sub:'fino a 6 persone',cls:'apt-domus-g',dot:'dot-domus-g',cap:6},
   {name:'Domus Pulchra (piccolo)',sub:'fino a 4 persone',cls:'apt-domus-p',dot:'dot-domus-p',cap:4},
   {name:'Casa dei Visionari \u2013 Madonella',sub:'fino a 4 persone',cls:'apt-vis',dot:'dot-vis',cap:4},
@@ -655,7 +659,7 @@ const LETTI_APT={
   'Enea Luxury \u2013 Signorile':['Matrimoniale','Matrimoniale','Divano letto'],
   'Dimora Italia':['Matrimoniale','Matrimoniale','Singolo x2'],
 };
-const CLEANER_COLORS={'Elda':'#2A7A4F','Dalila':'#8B5E2E','Giulia':'#C4883C','Teresa':'#1A6FA8','Enza':'#1A6FA8','Annamaria':'#1A6FA8'};
+const CLEANER_COLORS={'Elda':'#2A7A4F','Dalila':'#8B5E2E','Giulia':'#C4883C','Giulia 2':'#0E7C86','Annarita':'#3D4FA0','Carmela':'#1A6FA8','Teresa':'#1A6FA8','Enza':'#1A6FA8','Annamaria':'#1A6FA8'};
 const APT_PILL_COLORS={
   'Domus Pulchra (grande)':{bg:'#DBEEFF',color:'#0A3A6B'},
   'Domus Pulchra (piccolo)':{bg:'#E8F5EE',color:'#1A5C35'},
@@ -664,6 +668,7 @@ const APT_PILL_COLORS={
   'Enea Luxury \u2013 Putignani':{bg:'#D6EAFA',color:'#1A4F7A'},
   'Enea Luxury \u2013 Piccinni':{bg:'#EDF6FF',color:'#2A6FA8'},
   'Enea Luxury \u2013 Signorile':{bg:'#E6E9F7',color:'#2E3D80'},
+  'Enea Luxury \u2013 Calefati':{bg:'#DDF2F3',color:'#0B5C63'},
   'Dimora Italia':{bg:'#F0EBF8',color:'#5B3E8A'},
 };
 const DOMUS_APTS=['Domus Pulchra (grande)','Domus Pulchra (piccolo)','Dimora Italia'];
@@ -678,7 +683,7 @@ let nlMonth=NL_TODAY_YM,nlFilterApts=[],nlMinConsec=0;
 
 // ── BIANCHERIA — config ────────────────────────────────────────
 // Appartamenti gestiti dal servizio lavanderia e capienza in letti matrimoniali (per calcolo set extra col letto singolo)
-const BI_APTS=['Enea Luxury \u2013 Putignani','Enea Luxury \u2013 Piccinni','Enea Luxury \u2013 Signorile'];
+const BI_APTS=['Enea Luxury \u2013 Putignani','Enea Luxury \u2013 Piccinni','Enea Luxury \u2013 Signorile','Enea Luxury \u2013 Calefati'];
 // Contatto lavanderia: letto dal foglio Pulizie (riga con Appartamento = "Lavanderia"), altrimenti questi valori
 const LAVANDERIA_DEFAULT={nome:'Daniela',tel:''};
 function getLavanderiaContatto(){
@@ -729,7 +734,7 @@ function parseDate(str){
 function sameDay(a,b){return a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
 function getDay(){var d=new Date(TODAY);d.setDate(d.getDate()+offset);return d;}
 function fmtEur(n){n=Number(n)||0;var s='\u20ac'+Math.abs(n).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');return n<0?'\u2212'+s:s;}
-function normStr(s){return(s||'').toString().trim().toLowerCase().replace(/[\u2013\u2014\u2012]/g,'-').replace(/\s+/g,' ');}
+function normStr(s){return(s||'').toString().trim().toLowerCase().replace(/[\u2013\u2014\u2012]/g,'-').replace(/\s+/g,' ').replace(/\s*-\s*/g,' - ');}
 function matchApt(a,b){return normStr(a)===normStr(b);}
 function parseEur(s){
   var clean=(s||'0').toString().replace(/[\u20ac\s]/g,'').replace(/\./g,'').replace(',','.');
@@ -738,8 +743,15 @@ function parseEur(s){
 function isDomus(aptName){return DOMUS_APTS.some(function(d){return matchApt(aptName,d);});}
 function isEnea(aptName){return normStr(aptName).indexOf('enea')!==-1;}
 
+// Riserva se nel foglio Pulizie manca la riga dell'appartamento (la riga del foglio ha sempre la precedenza)
+const ADDETTE_DEFAULT={
+  'Enea Luxury \u2013 Calefati':{'Appartamento':'Enea Luxury \u2013 Calefati','Addetta Pulizie':'Giulia 2','Numero telefono':'+393391157526','Costo pulizia':'45','Costo lavanderia':'0'}
+};
 function getRowAddetta(aptName){
-  return addetteSheet.find(function(r){return matchApt(r['Appartamento'],aptName);})||null;
+  var row=addetteSheet.find(function(r){return matchApt(r['Appartamento'],aptName);});
+  if(row)return row;
+  var k=Object.keys(ADDETTE_DEFAULT).find(function(x){return matchApt(x,aptName);});
+  return k?ADDETTE_DEFAULT[k]:null;
 }
 function getCostiPulizie(aptName,numOspiti){
   var row=getRowAddetta(aptName);
@@ -769,6 +781,14 @@ function lavanderiaOspitiPrenotazione(apt,ciDate){
   return ev?ev.n:0;
 }
 const TASSA_SOGGIORNO=2,TASSA_MAX_NOTTI=4;
+// Case con accordo particolare:
+//  commissione = commissione fissa sul lordo al posto di quella della piattaforma
+//  lavanderiaInFissi = la lavanderia è già compresa nei costi fissi mensili (non si conta per prenotazione)
+//  quota = l'incasso finale totale è (netto − pulizie − costi fissi) × quota
+const INCASSO_SPECIALE={
+  'Enea Luxury \u2013 Calefati':{commissione:0.21,lavanderiaInFissi:true,quota:0.30}
+};
+function getIncassoSpeciale(apt){var k=Object.keys(INCASSO_SPECIALE).find(function(x){return matchApt(x,apt);});return k?INCASSO_SPECIALE[k]:null;}
 function calcIncasso(r){
   var lordo=parseEur(r['Prezzo Lordo (€)']);
   var piatt=normStr(r['Piattaforma']||'');
@@ -776,6 +796,8 @@ function calcIncasso(r){
   var commRate=0;
   if(piatt.indexOf('booking')!==-1)commRate=0.20;
   else if(piatt.indexOf('airbnb')!==-1)commRate=0.15;
+  var spec=getIncassoSpeciale(apt);
+  if(spec&&spec.commissione!=null)commRate=spec.commissione;
   // Tassa di soggiorno: €2 per ospite adulto a notte, massimo 4 notti (max €8 a persona); minori esclusi
   var ci0=parseDate(r['Check-in']),co0=parseDate(r['Check-out']);
   var notti=(ci0&&co0)?Math.max(0,Math.round((co0-ci0)/86400000)):(parseInt(r['N. Notti'])||0);
@@ -785,7 +807,7 @@ function calcIncasso(r){
   var row=getRowAddetta(apt);
   var pulizia=row?parseEur(row['Costo pulizia']):0;
   var lavBase=row?parseEur(row['Costo lavanderia']):0;
-  var lavanderia=isEnea(apt)?lavBase*lavanderiaOspitiPrenotazione(apt,parseDate(r['Check-in'])):lavBase;
+  var lavanderia=(spec&&spec.lavanderiaInFissi)?0:isEnea(apt)?lavBase*lavanderiaOspitiPrenotazione(apt,parseDate(r['Check-in'])):lavBase;
   var servizi=pulizia+lavanderia;
   return{lordo:lordo,netto:netto,tassa:tassa,pulizia:pulizia,lavanderia:lavanderia,servizi:servizi,finale:netto-servizi};
 }
@@ -1187,7 +1209,9 @@ function renderIncassi(){
     var v=byApt[apt];var cf=getCostiFissi(apt);
     v.mesiCosti=mesiAttivi(apt);
     v.costiFissiTot=cf.totale*v.mesiCosti;v.costiFissiDettaglio=cf.dettaglio;
-    v.totale=v.finale-v.costiFissiTot;
+    var specInc=getIncassoSpeciale(apt);
+    v.quota=specInc&&specInc.quota?specInc.quota:null;
+    v.totale=(v.finale-v.costiFissiTot)*(v.quota||1);
     var g=gruppoVito(apt);
     v.vito=g==='visionari'?v.totale:g==='domus'?v.lordo*0.15:g==='dimora'?v.lordo*0.15/3:null;
     T.lordo+=v.lordo;T.netto+=v.netto;T.servizi+=v.servizi;T.costi+=v.costiFissiTot;T.totale+=v.totale;T.n+=v.n;
@@ -1245,7 +1269,7 @@ function renderIncassi(){
     if(g==='enea'){
       if(eneaFirst){
         eneaFirst=false;
-        vitoCell='<td rowspan="'+eneaKeys.length+'" style="vertical-align:middle;text-align:center;background:var(--green-light);color:var(--green);font-weight:700;font-size:15px;border-left:3px solid var(--green)">'+fmtEur(vitoEnea)+sub((mesiEnea?'fisso '+fmtEur(VITO_ENEA_FISSO)+'/mese'+(mesiEnea>1?' × '+mesiEnea+' mesi':''):'nessun incasso Vito prima di agosto 2026')+'<br>Putignani + Piccinni + Signorile')+'</td>';
+        vitoCell='<td rowspan="'+eneaKeys.length+'" style="vertical-align:middle;text-align:center;background:var(--green-light);color:var(--green);font-weight:700;font-size:15px;border-left:3px solid var(--green)">'+fmtEur(vitoEnea)+sub((mesiEnea?'fisso '+fmtEur(VITO_ENEA_FISSO)+'/mese'+(mesiEnea>1?' × '+mesiEnea+' mesi':''):'nessun incasso Vito prima di agosto 2026')+'<br>'+eneaKeys.map(function(a){return a.split(/\s[\u2013-]\s/).pop();}).join(' + '))+'</td>';
       }
     }else{
       vitoCell='<td style="background:var(--green-light);color:var(--green);font-weight:700">'+fmtEur(v.vito)+(g==='dimora'?sub('di cui (lordo × 15%) '+fmtEur(v.lordo*0.15)):g==='domus'?sub('lordo × 15%'):'')+'</td>';
@@ -1258,7 +1282,7 @@ function renderIncassi(){
       +'<td class="val-netto">'+fmtEur(v.netto)+(v.tassa?sub('di cui tassa soggiorno '+fmtEur(v.tassa)):'')+'</td>'
       +'<td style="color:var(--amber)">'+fmtEur(v.servizi)+sub(fmtEur(v.pulizia)+' pul. + '+fmtEur(v.lavanderia)+' lav.')+'</td>'
       +'<td style="color:var(--red)">'+cfLbl+'</td>'
-      +'<td class="val-finale" style="font-size:14px'+(v.totale<0?';color:var(--red)':'')+'">'+fmtEur(v.totale)+'</td>'
+      +'<td class="val-finale" style="font-size:14px'+(v.totale<0?';color:var(--red)':'')+'">'+fmtEur(v.totale)+(v.quota?sub('('+fmtEur(v.finale-v.costiFissiTot)+') \u00d7 '+Math.round(v.quota*100)+'%'):'')+'</td>'
       +vitoCell
       +'</tr>';
   }).join('');
@@ -1295,7 +1319,9 @@ function renderIncassi(){
     +'Casa dei Visionari (Madonella, Mare): uguale all\'incasso finale totale<br>'
     +'Domus Pulchra (grande e piccolo): lordo × 15%<br>'
     +'Dimora Italia: (lordo × 15%) ÷ 3<br>'
-    +'Putignani + Piccinni + Signorile: fisso '+fmtEur(VITO_ENEA_FISSO)+' al mese per le tre case insieme, da agosto 2026 (prima nessun incasso Vito)'
+    +'<br><strong style="color:var(--text2)">Enea Luxury \u2013 Calefati</strong><br>'
+    +'Netto = lordo \u2212 21% commissioni \u2212 tassa di soggiorno \u00b7 Incasso finale totale = (netto \u2212 pulizie \u2212 lavanderia e utenze \u20ac500/mese) \u00d7 30%<br><br>'
+    +'Case Enea (Putignani, Piccinni, Signorile, Calefati): fisso '+fmtEur(VITO_ENEA_FISSO)+' al mese per tutte insieme, da agosto 2026 (prima nessun incasso Vito)'
     +'</div></div>'
 
     +'<div class="section-label" style="margin-top:0">Riepilogo per appartamento — '+meseLabel+'</div>'
@@ -1339,6 +1365,7 @@ const LETTI_CONFIG={
   'Enea Luxury \u2013 Putignani':{maxMat:4,extraBeds:[{nome:'letto singolo',capienza:1}]},
   'Enea Luxury \u2013 Piccinni':{maxMat:2,extraBeds:[{nome:'divano letto',capienza:2},{nome:'letto singolo',capienza:1}]},
   'Enea Luxury \u2013 Signorile':{maxMat:2,extraBeds:[{nome:'divano letto',capienza:2}]},
+  'Enea Luxury \u2013 Calefati':{maxMat:3,extraBeds:[]},
   'Domus Pulchra (grande)':{maxMat:3,extraBeds:[]},
   'Domus Pulchra (piccolo)':{maxMat:1,extraBeds:[{nome:'letto singolo',capienza:1}]},
   'Casa dei Visionari \u2013 Madonella':{maxMat:1,extraBeds:[{nome:'divano letto',capienza:2}]},
@@ -1381,6 +1408,7 @@ const PREP_REGOLE={
   'Casa dei Visionari \u2013 Madonella':'kit',
   'Casa dei Visionari \u2013 Mare':'kit',
   'Enea Luxury \u2013 Signorile':'kit',
+  'Enea Luxury \u2013 Calefati':'letti_max',
   'Domus Pulchra (piccolo)':'max',
   'Domus Pulchra (grande)':'letti_max',
   'Enea Luxury \u2013 Putignani':'letti_max',
@@ -1609,7 +1637,8 @@ function generatePDF(persona,phone){
       var prev=i>0?stays[i-1]:null;
       var dopoLibero=!!(prev&&st.ci>prev.co&&!sameDay(st.ci,prev.co));
       items.push({tipo:'ospite',apt:apt,data:st.ci,st:st,dopoLibero:dopoLibero,liberoDal:dopoLibero?prev.co:null,
-        prep:(!dopoLibero&&prev)?preparazioneCasa(apt,prev.co):null});
+        // Prima prenotazione della casa (nessun soggiorno precedente): si prepara per gli ospiti in arrivo
+        prep:dopoLibero?null:preparazioneCasa(apt,prev?prev.co:st.ci)});
       var next=stays[i+1]||null;
       if(!next||(next.ci>st.co&&!sameDay(next.ci,st.co))){
         items.push({tipo:'libero',apt:apt,data:st.co,fino:next?next.ci:null,prep:preparazioneCasa(apt,st.co)});
